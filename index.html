@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gerador de Senhas</title>
+
+<style>
+
+body{
+    background:#00162E;
+    color:white;
+    font-family:Arial,sans-serif;
+    padding:20px;
+    max-width:600px;
+    margin:0 auto;
+}
+
+.titulo{
+    text-align:center;
+    font-size:28px;
+    margin-bottom:20px;
+}
+
+.campo-senha{
+    background:#00244D;
+    padding:20px;
+    margin:20px 0;
+    border-bottom:4px solid #0075FF;
+}
+
+#senha{
+    background:#00244D;
+    border:none;
+    color:white;
+    font-size:24px;
+    width:100%;
+    font-family:'Courier New', monospace;
+}
+
+.forca-container{
+    width:100%;
+    height:10px;
+    background:#0a2f5c;
+    border-radius:5px;
+    margin-top:15px;
+    overflow:hidden;
+}
+
+#barra-forca{
+    height:100%;
+    width:0%;
+    transition:0.3s;
+}
+
+#texto-forca{
+    margin-top:10px;
+    font-weight:bold;
+}
+
+#mensagem-copia{
+    text-align:center;
+    color:#00ff88;
+    margin-top:10px;
+    font-weight:bold;
+    height:20px;
+}
+
+.botoes{
+    display:flex;
+    gap:10px;
+    margin:20px 0;
+    flex-wrap:wrap;
+}
+
+button{
+    background:#0075FF;
+    color:white;
+    border:none;
+    padding:15px;
+    font-size:16px;
+    cursor:pointer;
+    border-radius:5px;
+    flex:1;
+    transition:0.2s;
+}
+
+button:hover{
+    transform:scale(1.03);
+}
+
+.opcoes{
+    background:#001E40;
+    padding:20px;
+    border:2px solid #0075FF;
+}
+
+.opcao{
+    margin:15px 0;
+    font-size:18px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+
+input[type="checkbox"]{
+    width:20px;
+    height:20px;
+}
+
+.tamanho-box{
+    display:flex;
+    align-items:center;
+    gap:15px;
+    margin-bottom:20px;
+}
+
+</style>
+
+</head>
+<body>
+
+<h1 class="titulo">🔒 Gerador de Senhas</h1>
+
+<div class="campo-senha">
+
+    <input type="password" id="senha" readonly>
+
+    <div class="forca-container">
+        <div id="barra-forca"></div>
+    </div>
+
+    <p id="texto-forca">Força: Média</p>
+
+    <div id="mensagem-copia"></div>
+
+</div>
+
+<div class="botoes">
+    <button onclick="mostrarSenha()">👁️ MOSTRAR</button>
+    <button onclick="copiarSenha()">📋 COPIAR</button>
+    <button onclick="gerarSenha()">🔄 GERAR</button>
+</div>
+
+<div class="opcoes">
+
+    <div class="tamanho-box">
+        <h3>Tamanho: <span id="tamanho">12</span></h3>
+        <button onclick="diminuir()">-</button>
+        <button onclick="aumentar()">+</button>
+    </div>
+
+    <div class="opcao">
+        <input type="checkbox" id="maiuscula" checked>
+        <label>Letras maiúsculas</label>
+    </div>
+
+    <div class="opcao">
+        <input type="checkbox" id="minuscula" checked>
+        <label>Letras minúsculas</label>
+    </div>
+
+    <div class="opcao">
+        <input type="checkbox" id="numero" checked>
+        <label>Números</label>
+    </div>
+
+    <div class="opcao">
+        <input type="checkbox" id="simbolo" checked>
+        <label>Símbolos</label>
+    </div>
+
+</div>
+
+<script>
+
+let tamanhoSenha = 12;
+
+const letrasMaiusculas = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const letrasMinusculas = "abcdefghijklmnopqrstuvwxyz";
+const numeros = "0123456789";
+const simbolos = "!@#$%&*?";
+
+window.onload = function(){
+    gerarSenha();
+}
+
+function gerarSenha(){
+
+    let alfabeto = "";
+
+    if(document.getElementById("maiuscula").checked)
+        alfabeto += letrasMaiusculas;
+
+    if(document.getElementById("minuscula").checked)
+        alfabeto += letrasMinusculas;
+
+    if(document.getElementById("numero").checked)
+        alfabeto += numeros;
+
+    if(document.getElementById("simbolo").checked)
+        alfabeto += simbolos;
+
+    if(alfabeto === "")
+        alfabeto = letrasMaiusculas;
+
+    let senha = "";
+
+    for(let i=0;i<tamanhoSenha;i++){
+
+        let random =
+        Math.floor(Math.random() * alfabeto.length);
+
+        senha += alfabeto[random];
+    }
+
+    document.getElementById("senha").value = senha;
+
+    atualizarForca(senha);
+}
+
+function atualizarForca(senha){
+
+    let pontos = 0;
+
+    if(senha.length >= 8) pontos++;
+    if(senha.length >= 12) pontos++;
+    if(/[A-Z]/.test(senha)) pontos++;
+    if(/[a-z]/.test(senha)) pontos++;
+    if(/[0-9]/.test(senha)) pontos++;
+    if(/[!@#$%&*?]/.test(senha)) pontos++;
+
+    const barra =
+    document.getElementById("barra-forca");
+
+    const texto =
+    document.getElementById("texto-forca");
+
+    if(pontos <= 2){
+
+        barra.style.width = "25%";
+        barra.style.background = "#ff3b30";
+        texto.textContent = "Força: Fraca";
+
+    }else if(pontos <= 4){
+
+        barra.style.width = "50%";
+        barra.style.background = "#ff9500";
+        texto.textContent = "Força: Média";
+
+    }else if(pontos <= 5){
+
+        barra.style.width = "75%";
+        barra.style.background = "#34c759";
+        texto.textContent = "Força: Forte";
+
+    }else{
+
+        barra.style.width = "100%";
+        barra.style.background = "#00ff88";
+        texto.textContent = "Força: Muito Forte";
+    }
+}
+
+function mostrarSenha(){
+
+    const campo =
+    document.getElementById("senha");
+
+    campo.type =
+    campo.type === "password"
+    ? "text"
+    : "password";
+}
+
+function copiarSenha(){
+
+    const senha =
+    document.getElementById("senha").value;
+
+    navigator.clipboard.writeText(senha);
+
+    const msg =
+    document.getElementById("mensagem-copia");
+
+    msg.textContent =
+    "✓ Senha copiada com sucesso!";
+
+    setTimeout(() => {
+        msg.textContent = "";
+    }, 2000);
+}
+
+function aumentar(){
+
+    if(tamanhoSenha < 50){
+
+        tamanhoSenha++;
+
+        document.getElementById("tamanho")
+        .textContent = tamanhoSenha;
+
+        gerarSenha();
+    }
+}
+
+function diminuir(){
+
+    if(tamanhoSenha > 4){
+
+        tamanhoSenha--;
+
+        document.getElementById("tamanho")
+        .textContent = tamanhoSenha;
+
+        gerarSenha();
+    }
+}
+
+document
+.querySelectorAll('input[type="checkbox"]')
+.forEach(item => {
+    item.addEventListener("change", gerarSenha);
+});
+
+</script>
+
+</body>
+</html>
